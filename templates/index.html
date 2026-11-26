@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated CI/CD Pipeline · v{{ version }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body data-version="{{ version }}" data-default-owner="{{ default_owner }}" data-default-repo="{{ default_repo }}">
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <strong>Automated CI/CD Pipeline</strong>
+        <span class="version-pill">v{{ version }}</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="nav-status" id="navStatus">
+          <span class="pulse-dot" id="headerPulse"></span>
+          <span id="headerStatusText">200 OK</span>
+        </span>
+        <a class="btn" id="liveSiteBtn" href="https://automated-cicd-pipeline-t9lc.onrender.com/" target="_blank" rel="noopener" hidden>Live Site ↗</a>
+        <a class="btn" id="actionsLink" href="https://github.com/{{ default_owner }}/{{ default_repo }}/actions" target="_blank" rel="noopener">Actions ↗</a>
+        <a class="btn" href="/health" target="_blank" rel="noopener">/health</a>
+        <button class="btn" id="btnRefresh" type="button" title="Refresh">↻</button>
+        <button class="btn" id="btnTheme" type="button" title="Toggle theme">☀</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Generalized GitHub Account & Repo Selector -->
+    <section class="selector-bar card">
+      <form class="selector-form" id="repoSelectorForm">
+        <div class="field-group">
+          <label for="inputOwner">GitHub Account</label>
+          <div class="input-row">
+            <input
+              id="inputOwner"
+              type="text"
+              value="{{ default_owner }}"
+              placeholder="username or org"
+              autocomplete="off"
+              required
+            />
+            <button class="btn btn-primary" id="btnLoadRepos" type="submit">Load Repos</button>
+          </div>
+        </div>
+
+        <div class="field-group grow">
+          <label for="selectRepo">Repository</label>
+          <select id="selectRepo" aria-label="Select GitHub repository">
+            <option value="{{ default_repo }}">{{ default_repo }}</option>
+          </select>
+        </div>
+      </form>
+      <div class="selector-status muted" id="selectorStatus"></div>
+    </section>
+
+    <!-- 4 Live Metrics -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-label">Repository</span>
+        <strong class="metric-value">
+          <a class="mono-link" id="repoFullLink" href="https://github.com/{{ default_owner }}/{{ default_repo }}" target="_blank" rel="noopener">{{ default_owner }}/{{ default_repo }}</a>
+        </strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Latest Commit</span>
+        <strong class="metric-value">
+          <a class="mono-link" id="latestShaLink" href="https://github.com/{{ default_owner }}/{{ default_repo }}" target="_blank" rel="noopener">{{ git_sha }}</a>
+        </strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Latest CI Run</span>
+        <strong class="metric-value" id="latestRunStatus">--</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">App Uptime</span>
+        <strong class="metric-value" id="uptimeValue">--</strong>
+      </div>
+    </section>
+
+    <!-- Dynamic Live Pipeline -->
+    <section class="card">
+      <div class="card-head">
+        <div class="head-left">
+          <h2>Actions Pipeline</h2>
+          <span class="muted mono" id="latestCommitMsg">--</span>
+        </div>
+        <span class="muted" id="lastSynced">Loading...</span>
+      </div>
+
+      <div class="pipeline-row" id="pipelineRow">
+        <div class="muted">Loading workflow jobs...</div>
+      </div>
+    </section>
+
+    <!-- Bottom Two-Column Real Data Grid -->
+    <div class="grid-two">
+      <section class="card">
+        <div class="card-head">
+          <h2 id="activityTitle">Recent Workflow Runs</h2>
+          <a class="muted link" id="allRunsLink" href="https://github.com/{{ default_owner }}/{{ default_repo }}/actions" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <div class="runs-list" id="runsList">
+          <div class="muted">Loading workflow runs...</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="head-left">
+            <h2>/health</h2>
+            <span class="stage-badge ok" id="httpStatusValue">200 OK</span>
+          </div>
+          <span class="muted" id="latencyValue">-- ms</span>
+        </div>
+        <pre class="json-box" id="healthJsonBox">Loading...</pre>
+      </section>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
